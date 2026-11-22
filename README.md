@@ -1,0 +1,31 @@
+# RuleTrail GitHub Action
+
+Runs in your CI, builds the change model for a pull request (files, layers, endpoints, risky
+migrations, call chains, changed configuration values, calls an endpoint stopped making, field
+changes of data types and each changed endpoint's parameters and request and response fields, and
+the names the pull request removed or changed with the lines that still use them, at most 240; no
+whole files) and uploads it with the job's OIDC token. No secret to store. Older versions of the
+action still work; RuleTrail then shows the change without data types, example requests and the
+places a change reaches.
+
+```yaml
+name: RuleTrail
+on: pull_request
+permissions:
+  contents: read
+  id-token: write        # lets the job prove which repository it runs for
+jobs:
+  ruletrail:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0   # base and head commits are both needed
+      - uses: rule-trail/action@v1
+```
+
+The `api` input is RuleTrail's address and defaults to `https://app.rule-trail.com`; a workspace
+on another deployment sets it (`with: api: https://…`), as the setup snippet in the app does.
+
+Pin the action by commit SHA. Fork pull requests get no OIDC token; RuleTrail falls back to the
+diff GitHub provides and shows a reduced analysis.

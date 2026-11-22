@@ -1,0 +1,14 @@
+name: RuleTrail
+description: Shows what a pull request changes and checks it against your approved business rules.
+author: RuleTrail
+branding:
+  icon: shield
+  color: orange
+inputs:
+  api:
+    description: RuleTrail address
+    default: https://app.rule-trail.com
+runs:
+  using: docker
+  image: Dockerfile
+  args: ["run", "--api", "${{ inputs.api }}"]
