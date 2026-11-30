@@ -1,0 +1,39 @@
+# The same RuleTrail step, run on the runner instead of in the action's container (ADR-0087), so
+# Screens can use the Node and Chrome that GitHub's Ubuntu runners have: Storybook and drawing
+# changed components. `uses: rule-trail/action/host@v1`. Sets up Java 25 for the rest of the job.
+name: RuleTrail (on the runner)
+description: Shows what a pull request changes, with Screens drawn on the runner.
+author: RuleTrail
+branding:
+  icon: shield
+  color: orange
+inputs:
+  api:
+    description: RuleTrail address
+    default: https://app.rule-trail.com
+  screens:
+    description: Folder (inside the workspace) of PNG screenshots to show as Screens; optional
+    default: ""
+  screens-before:
+    description: Folder of the same screenshots before the change, when one run makes both; optional
+    default: ""
+  screens-budget:
+    description: Seconds all Screens work may take; 0 turns it off in this step
+    default: "240"
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+      with:
+        distribution: temurin
+        java-version: "25"
+    - shell: bash
+      env:
+        RT_API: ${{ inputs.api }}
+        RT_SCREENS: ${{ inputs.screens }}
+        RT_SCREENS_BEFORE: ${{ inputs.screens-before }}
+        RT_SCREENS_BUDGET: ${{ inputs.screens-budget }}
+      run: >
+        java -XX:+UseSerialGC -Xmx512m -jar "$GITHUB_ACTION_PATH/../ruletrail-action.jar" run
+        --api "$RT_API" --screens "$RT_SCREENS" --screens-before "$RT_SCREENS_BEFORE"
+        --screens-budget "$RT_SCREENS_BUDGET"

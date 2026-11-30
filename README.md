@@ -27,5 +27,11 @@ jobs:
 The `api` input is RuleTrail's address and defaults to `https://app.rule-trail.com`; a workspace
 on another deployment sets it (`with: api: https://…`), as the setup snippet in the app does.
 
+**Screens** (before and after pictures of changed UI, docs/setup/screens.md): give a folder of PNG
+screenshots with `screens: <folder>` and add `push` to your default branch as a trigger, so the
+"before" pictures stay current. For Storybook or for drawing changed components, use
+`rule-trail/action/host@v1`, which runs the same step on the runner (Node and Chrome); this action's
+container has neither. `screens-budget` (seconds, default 240) caps all screen work; `0` turns it off.
+
 Pin the action by commit SHA. Fork pull requests get no OIDC token; RuleTrail falls back to the
 diff GitHub provides and shows a reduced analysis.

@@ -8,7 +8,25 @@ inputs:
   api:
     description: RuleTrail address
     default: https://app.rule-trail.com
+  screens:
+    description: Folder (inside the workspace) of PNG screenshots to show as Screens; optional
+    default: ""
+  screens-before:
+    description: Folder of the same screenshots before the change, when one run makes both; optional
+    default: ""
+  screens-budget:
+    description: Seconds all Screens work may take; 0 turns it off in this step
+    default: "240"
 runs:
   using: docker
   image: Dockerfile
-  args: ["run", "--api", "${{ inputs.api }}"]
+  args:
+    - run
+    - --api
+    - ${{ inputs.api }}
+    - --screens
+    - ${{ inputs.screens }}
+    - --screens-before
+    - ${{ inputs.screens-before }}
+    - --screens-budget
+    - ${{ inputs.screens-budget }}
