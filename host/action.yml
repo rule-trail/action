@@ -27,6 +27,22 @@ runs:
       with:
         distribution: temurin
         java-version: "25"
+    # The pinned code parser for languages other than Java (docs/21), from the zips shipped in this
+    # action (Linux only); elsewhere the step still runs, with git's function context for those files.
+    - shell: bash
+      run: |
+        case "$RUNNER_OS-$RUNNER_ARCH" in
+          Linux-X64) platform=x86_64-unknown-linux-gnu ;;
+          Linux-ARM64) platform=aarch64-unknown-linux-gnu ;;
+          *) platform= ;;
+        esac
+        zip="$GITHUB_ACTION_PATH/../engines/ast-grep-$platform.zip"
+        if [ -n "$platform" ] && [ -f "$zip" ]; then
+          mkdir -p "$RUNNER_TEMP/ruletrail-engines"
+          unzip -p "$zip" ast-grep > "$RUNNER_TEMP/ruletrail-engines/ast-grep"
+          chmod 755 "$RUNNER_TEMP/ruletrail-engines/ast-grep"
+          echo "RULETRAIL_AST_GREP=$RUNNER_TEMP/ruletrail-engines/ast-grep" >> "$GITHUB_ENV"
+        fi
     - shell: bash
       env:
         RT_API: ${{ inputs.api }}
