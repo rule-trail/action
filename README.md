@@ -3,10 +3,14 @@
 Runs in your CI, builds the change model for a pull request (files, layers, endpoints, risky
 migrations, call chains, changed configuration values, calls an endpoint stopped making, field
 changes of data types and each changed endpoint's parameters and request and response fields, and
-the names the pull request removed or changed with the lines that still use them, at most 240; no
-whole files) and uploads it with the job's OIDC token. No secret to store. Older versions of the
-action still work; RuleTrail then shows the change without data types, example requests and the
-places a change reaches.
+the names the pull request removed or changed with the lines that still use them, at most 240) and
+uploads it with the job's OIDC token. No secret to store. It sends the code the pull request
+changes, never the whole repository, and masks secrets first. Older versions of the action still
+work; RuleTrail then shows the change with less detail.
+
+Java and Spring are read in most detail. Python, TypeScript, JavaScript, Go, Kotlin, C#, Rust, Ruby
+and PHP are read with a parser that ships with the action (nothing is downloaded while it runs).
+Changes in any other language are checked by their changed lines.
 
 ```yaml
 name: RuleTrail
